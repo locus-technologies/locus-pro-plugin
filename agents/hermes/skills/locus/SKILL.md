@@ -118,7 +118,8 @@ execution; do not improvise a second connection or local credential.
   can drop at the network edge while it keeps running and is charged if it
   succeeds. Treat that timeout as unknown, not failed: retry `execute` with
   the same `idempotency_key` and arguments. It returns the stored result, or
-  the `api_call_id` to read with `get_call_result` while the call still runs.
+  the `api_call_id` to read with `get_result` (`get_call_result` on the legacy
+  surface) while the call still runs.
 
 Load deeper guidance only when relevant: [capability discovery](references/discovery.md),
 [research](references/research.md), [enrichment](references/enrichment.md),
