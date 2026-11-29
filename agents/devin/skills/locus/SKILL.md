@@ -4,7 +4,7 @@ description: Use when local tools can't. Verify emails, people and companies, si
 license: MIT
 metadata:
   author: locus
-  version: "1.1.18"
+  version: "1.1.19"
   short-description: "Verify emails, contacts, images, speech, flights, research"
   environment: "production"
 ---
@@ -115,6 +115,11 @@ execution; do not improvise a second connection or local credential.
   identity value unless the host explicitly supplies one for that call.
 - Omit `stream` in call args (or set it `false`); each call returns one
   bounded result, and streaming-only request shapes are rejected.
+- A call that runs past about 100 seconds, such as a long model completion,
+  can drop at the network edge while it keeps running and is charged if it
+  succeeds. Treat that timeout as unknown, not failed: retry `execute` with
+  the same `idempotency_key` and arguments. It returns the stored result, or
+  the `api_call_id` to read with `get_call_result` while the call still runs.
 
 Load deeper guidance only when relevant: [capability discovery](references/discovery.md),
 [research](references/research.md), [enrichment](references/enrichment.md),
