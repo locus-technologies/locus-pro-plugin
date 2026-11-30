@@ -4,7 +4,7 @@ description: Install Locus with the MCP or CLI adapter for this host.
 license: MIT
 metadata:
   author: locus
-  version: "1.3.20"
+  version: "1.3.21"
   environment: "production"
 ---
 
@@ -15,9 +15,10 @@ The request is not complete merely because `SKILL.md` was saved. Select one
 execution adapter from the actual host capabilities and the user's explicit
 choice, install and authenticate it, deliver all three released skill trees,
 verify a free readiness operation, and check discovery in a fresh session.
-MCP and the official generated CLI are peer adapters; never prefer one without
-host evidence. The full plugin may preconfigure an adapter, while a skill-only
-install still needs the selected adapter's own setup.
+The Locus CLI is the default adapter when it is eligible; otherwise use MCP,
+then HTTP, in the order the host adapter guide below gives. Shell access alone
+does not make the CLI eligible. The full plugin may preconfigure an adapter,
+while a skill-only install still needs the selected adapter's own setup.
 
 When a bootstrap led here, this installed skill is the operating procedure.
 The live compatibility record remains authoritative for environment and
@@ -63,13 +64,14 @@ When that guide links a reference for the detected host, read only that
 host-specific reference. Do not project one host's commands, storage paths,
 or lifecycle quirks onto another runtime.
 
-If host inspection selects the generated CLI, use the compatibility record's
-exact `cli.base_url` on discovery, authentication, and readiness commands only
-when `cli.available` is true (or absent on an older production record). Use
-only its returned `install_url`; do not construct one for another environment.
-If `cli.available` is false, its `reason` is authoritative and the CLI is not
-an eligible adapter. Never let an installed CLI's production default replace
-the requested environment. The account-management and OAuth steps below apply
+If host inspection selects the Locus CLI, require `cli.available` to be true
+(or absent on an older production record). Use only its returned
+`install_url`; do not construct one for another environment. If
+`cli.available` is false, its `reason` is authoritative and the CLI is not an
+eligible adapter. Each environment has its own CLI and login, so it needs no
+`--base-url`: sign in with the record's `auth_command`, and the CLI is ready
+when its `readiness_command` reports `authenticated: true` and an `api_base`
+matching `cli.base_url`. The account-management and OAuth steps below apply
 to an MCP selection; do not run them in addition to a CLI setup.
 
 ## Safety rules

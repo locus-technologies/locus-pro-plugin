@@ -38,7 +38,8 @@ as its protected resource; do not copy the transport query into `resource`.
   credentials with different accounting. The MCP connection must use OAuth.
 - If Locus tools are not listed, the server is not connected. Tell the user
   to add the URL above in their client's MCP settings and authenticate;
-  consent completes in a browser.
+  consent completes in a browser. When setup selected the Locus CLI instead,
+  a missing MCP server is expected: use the CLI and do not add MCP.
 - No account yet? Authenticate the server: the OAuth sign-in page includes
   account creation, and that browser path is the default. Load the
   `locus-setup` skill only when the user asks you to perform setup or
