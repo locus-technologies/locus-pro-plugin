@@ -1,4 +1,4 @@
-<!-- Scoped excerpt of https://github.com/locus-technologies/locus-pro-plugin/blob/main/skills/locus-setup/references/host-adapters.md, mirrored 2026-09-20 for the versioned Locus guide bundle. content-sha256: 3aa642de217225158e9101b52e589c3565c152623b0d6d908b2037528ae45c4a -->
+<!-- Scoped excerpt of https://github.com/locus-technologies/locus-pro-plugin/blob/main/skills/locus-setup/references/host-adapters.md, mirrored 2026-11-30 for the versioned Locus guide bundle. content-sha256: 3a7b2a67030767ffa2d17dfe3808f583c0303a8c5173d3f12a60c661faac3768 -->
 
 # Host adapters and readiness
 
@@ -8,8 +8,8 @@ storage, shell access, network access, and hosted Workflow availability.
 Unknown is not false. Reuse a healthy existing connection and never create a
 second grant merely to change how instructions are stored.
 
-Select MCP or CLI as the execution interface independently from instruction
-delivery. Neither adapter is the default. Use this order:
+Select the execution adapter independently from instruction delivery. The
+Locus CLI is the default adapter when it is eligible. Use this order:
 
 1. Read the compatibility record first with a raw HTTP client and cache bypass
    or revalidation. Do not use a browser/page extractor or its cached result
@@ -22,12 +22,17 @@ delivery. Neither adapter is the default. Use this order:
    the requested environment. Otherwise preserve it and install the requested
    environment separately unless replacement was requested.
 3. Prefer the adapter bundled by a verified native plugin for this host.
-4. Otherwise select MCP only when the host natively registers Streamable HTTP
-   servers, completes OAuth, securely persists refresh tokens, and exposes the
-   tools to the agent. Select CLI only when the host can install the official
-   generated CLI, securely persist its credential, and invoke it as a durable
-   tool. If exactly one set of requirements is met, use it. If both or neither
-   are met and no stronger host signal resolves the choice, ask the user once.
+4. Otherwise inspect the actual runtime. MCP is eligible only when the host
+   natively registers Streamable HTTP servers, completes OAuth, securely
+   persists refresh tokens, and exposes the tools to the agent. The CLI is
+   eligible only when the host has an approved persistent shell or tool
+   surface, the compatibility record supplies an available installer, and the
+   host can securely persist the CLI's credential and expose its commands to
+   later sessions. Use the CLI when it is eligible, otherwise MCP when it is
+   eligible. On Goose and OpenClaw, reverse that order: their agents seldom run
+   the CLI unless told to. When neither is eligible, use HTTP: the record's
+   `http` entry with a securely persisted bearer credential, as described in
+   https://paywithlocus.com/agent/api.md.
 
 The mere presence of a `locus` executable is not a healthy or eligible CLI
 signal. Its authenticated grant, base URL, signed release, and environment must
@@ -35,11 +40,12 @@ all pass the compatibility record's readiness contract. Likewise, probing a
 different system Python or shell than the active host runtime does not prove a
 native MCP dependency is missing.
 
-For a CLI selection, pass the compatibility record's exact `cli.base_url` to
-every command with `--base-url`, or save it in a dedicated profile for that
-environment. A globally installed CLI may default to production; output from a
-command that omitted the requested base URL is not evidence about stage or any
-other environment.
+Each environment has its own CLI and login. Install it only from that
+environment's `cli.install_url` and sign in with its `cli.auth_command`. That
+CLI calls its own environment's API, so it needs no `--base-url`. Trust its
+output only when `cli.readiness_command` reports `authenticated: true` and an
+`api_base` matching `cli.base_url`; a login made with another environment's
+CLI is not evidence about this one.
 
 Do not count generic HTTP, a browser, or a shell as MCP support. Do not count a
 shell alone as an installable CLI. Install and authenticate only the selected

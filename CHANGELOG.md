@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.41 (2026-11-30)
+
+- `locus-setup` now makes the Locus CLI the default adapter, matching the
+  Locus Pro installer: honor an explicit request, reuse a healthy matching
+  install, else use the CLI when it is eligible, then MCP, then HTTP. On Goose
+  and OpenClaw, MCP comes first. A shell alone does not make the CLI eligible.
+  It no longer says neither adapter is the default or asks the user to choose.
+- Each environment has its own CLI and login, so setup no longer passes
+  `--base-url`. Readiness checks that `api_base` matches `cli.base_url`.
+- The credential guide describes the Locus CLI's own owner-only login file
+  instead of the retired Okibi CLI flags.
+- The locus skill says a missing MCP server is expected after a CLI setup.
+- The locus skill says that a call running past about 100 seconds can drop at
+  the network edge and should be retried with the same idempotency key.
+- CI pins the current Grok CLI installer checksum.
+
 ## 0.3.40 (2026-10-24)
 
 - Added a Devin plugin at `agents/devin`: the hosted MCP server and all three

@@ -4,7 +4,7 @@ description: Verify emails, contacts, images, speech, flights, research
 license: MIT
 metadata:
   author: locus
-  version: "1.1.18"
+  version: "1.1.19"
   environment: "production"
 ---
 
@@ -38,7 +38,8 @@ as its protected resource; do not copy the transport query into `resource`.
   credentials with different accounting. The MCP connection must use OAuth.
 - If Locus tools are not listed, the server is not connected. Tell the user
   to add the URL above in their client's MCP settings and authenticate;
-  consent completes in a browser.
+  consent completes in a browser. When setup selected the Locus CLI instead,
+  a missing MCP server is expected: use the CLI and do not add MCP.
 - No account yet? Authenticate the server: the OAuth sign-in page includes
   account creation, and that browser path is the default. Load the
   `locus-setup` skill only when the user asks you to perform setup or
@@ -114,6 +115,12 @@ execution; do not improvise a second connection or local credential.
   identity value unless the host explicitly supplies one for that call.
 - Omit `stream` in call args (or set it `false`); each call returns one
   bounded result, and streaming-only request shapes are rejected.
+- A call that runs past about 100 seconds, such as a long model completion,
+  can drop at the network edge while it keeps running and is charged if it
+  succeeds. Treat that timeout as unknown, not failed: retry `execute` with
+  the same `idempotency_key` and arguments. It returns the stored result, or
+  the `api_call_id` to read with `get_result` (`get_call_result` on the legacy
+  surface) while the call still runs.
 
 Load deeper guidance only when relevant: [capability discovery](references/discovery.md),
 [research](references/research.md), [enrichment](references/enrichment.md),
